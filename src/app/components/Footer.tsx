@@ -8,16 +8,16 @@ export const Footer: React.FC = () => {
     <footer className="bg-gradient-to-br from-[#93c5fd]/10 to-[#ddd6fe]/10 border-t border-border mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          
+
           {/* Section 1: About with New Logo Icon */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               {/* Wadah Lingkaran untuk Logo */}
               <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-md overflow-hidden border border-[#93c5fd]/30">
-                <img 
-                  src={LogoFoto} 
-                  alt="Logo Pulih Bersama" 
-                  className="w-full h-full object-contain p-1.5" 
+                <img
+                  src={LogoFoto}
+                  alt="Logo Pulih Bersama"
+                  className="w-full h-full object-contain p-1.5"
                 />
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-[#1e3a8a] to-[#5b21b6] bg-clip-text text-transparent">
@@ -39,7 +39,7 @@ export const Footer: React.FC = () => {
 
           {/* Section 3: Emergency Contact */}
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-800">Butuh Bantuan Segera?</h3>
+            <h3 className="font-semibold text-gray-800">Butuh Bantuan?</h3>
             <div className="space-y-3">
               <div className="flex items-start gap-3 text-sm">
                 <Phone className="w-5 h-5 text-[#93c5fd] flex-shrink-0 mt-0.5" />

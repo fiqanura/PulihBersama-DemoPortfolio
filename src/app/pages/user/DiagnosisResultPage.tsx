@@ -22,7 +22,7 @@ interface DiagnosisResultPageProps {
 
 export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result, onSave, onNavigate }) => {
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
-  
+
   const safeResult = Array.isArray(result) ? result : [];
 
   // 1. Identifikasi Hasil Tertinggi (Dominan)
@@ -30,26 +30,26 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
 
   // 2. Tentukan Klasifikasi Risiko berdasarkan Tabel 3.4
   const getRiskDetail = (percentage: number) => {
-    if (percentage <= 33) return { 
-      level: 'Tidak Terindikasi', 
+    if (percentage <= 33) return {
+      level: 'Tidak Terindikasi',
       bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-200',
       bar: 'bg-green-500',
       desc: 'Kondisi stabil, tidak ditemukan gejala signifikan.'
     };
-    if (percentage <= 60) return { 
-      level: 'Ringan', 
+    if (percentage <= 60) return {
+      level: 'Ringan',
       bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-200',
       bar: 'bg-blue-500',
       desc: 'Terdapat indikasi gangguan minor, disarankan monitoring mandiri.'
     };
-    if (percentage <= 82) return { 
-      level: 'Sedang', 
+    if (percentage <= 82) return {
+      level: 'Sedang',
       bg: 'bg-yellow-100', text: 'text-yellow-700', border: 'border-yellow-200',
       bar: 'bg-yellow-500',
       desc: 'Gangguan cukup jelas, membutuhkan perhatian atau konseling.'
     };
-    return { 
-      level: 'Berat', 
+    return {
+      level: 'Berat',
       bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200',
       bar: 'bg-red-500',
       desc: 'Risiko tinggi, sangat disarankan konsultasi ke profesional/psikolog.'
@@ -58,11 +58,6 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
 
   const overallRisk = dominant ? getRiskDetail(dominant.percentage) : getRiskDetail(0);
 
-  const adminSystemWhatsAppNumber = '6282131704701';
-  const adminSystemWhatsAppUrl = `https://wa.me/${adminSystemWhatsAppNumber}?text=${encodeURIComponent(
-    'Halo Admin Sistem, saya membutuhkan bantuan/dukungan terkait hasil diagnosis di aplikasi Pulih Bersama.'
-  )}`;
-
   // Tampilkan rekomendasi untuk SEMUA kategori yang masuk level Sedang/Berat,
   // supaya konten dari DB tetap muncul meskipun kategori dominan tidak punya rekomendasi.
   const categoriesNeedingRecs = safeResult
@@ -70,7 +65,34 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
     .filter(({ risk }) => risk === 'Sedang' || risk === 'Berat');
 
   const shouldShowRecommendations = categoriesNeedingRecs.length > 0;
-  const shouldShowAdminWhatsAppButton = categoriesNeedingRecs.length > 0;
+
+  const getWarningText = (level: string): React.ReactNode => {
+    if (level === 'Berat') {
+      return (
+        <>
+          Hasil ini didasarkan pada perhitungan sistem "Pulih Bersama" dan <strong>bukan pengganti diagnosis medis profesional</strong>.
+          <br />
+          Evaluasi menunjukkan Anda berada pada <strong>tingkat risiko Berat</strong> yang <strong>memerlukan perhatian khusus</strong>. Kami sangat menyarankan Anda untuk <strong>segera mencari bantuan penanganan klinis kepada tenaga ahli (psikolog) terdekat</strong>, atau menggunakan <strong>layanan konsultasi psikologi online terpercaya</strong>. Anda tidak sendirian, jangan ragu untuk menjangkau bantuan profesional.
+        </>
+      );
+    }
+    if (level === 'Sedang') {
+      return (
+        <>
+          Hasil ini didasarkan pada perhitungan sistem "Pulih Bersama" dan <strong>bukan pengganti diagnosis medis profesional</strong>.
+          <br />
+          Evaluasi menunjukkan Anda berada pada <strong>tingkat risiko Sedang</strong>. Panduan yang diberikan di bawah ini murni bersifat sebagai edukasi dan <strong>pertolongan pertama mandiri</strong>. Kami sangat menyarankan Anda untuk mulai mempertimbangkan <strong>layanan konseling</strong> atau mengunjungi <strong>fasilitas kesehatan terdekat</strong> apabila keluhan tidak kunjung mereda.
+        </>
+      );
+    }
+    return (
+      <>
+        Hasil ini didasarkan pada perhitungan sistem "Pulih Bersama" dan <strong>bukan pengganti diagnosis medis profesional</strong>.
+        <br />
+        Evaluasi menunjukkan kondisi Anda saat ini <strong>terpantau stabil</strong>. Tetap terapkan pola hidup sehat, lakukan <strong>perawatan mandiri (self-care)</strong>, dan lakukan pemantauan secara berkala.
+      </>
+    );
+  };
 
   const { packages: interventionPackages, loading: isLoadingPackages, error: packagesError } = useInterventionPackages(
     safeResult,
@@ -84,7 +106,7 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto text-center">
         <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
         <h1 className="text-2xl font-bold text-gray-800">Data Tidak Tersedia</h1>
-          <p className="text-gray-500">Hasil diagnosis tidak ditemukan. Silakan coba lagi.</p>
+        <p className="text-gray-500">Hasil diagnosis tidak ditemukan. Silakan coba lagi.</p>
         <Button onClick={() => onNavigate('user-dashboard')} className="mt-4">Kembali ke Beranda</Button>
       </div>
     );
@@ -92,14 +114,13 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-      
+
       {/* Header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full shadow-lg">
           <CircleCheck className="w-10 h-10 text-white" />
         </div>
         <h1 className="text-3xl md:text-4xl font-bold text-gray-800">Analisis Kesehatan Mental</h1>
-        <p className="text-gray-500">Berdasarkan metode Certainty Factor (CF)</p>
       </div>
 
       {/* HASIL UTAMA (RISIKO TERTINGGI) */}
@@ -114,10 +135,10 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
             </div>
           </div>
           <div className="p-6 bg-white border-t text-center">
-             <div className={`inline-block px-4 py-1 rounded-full border ${overallRisk.border} ${overallRisk.text} font-bold mb-3`}>
-                Status: {overallRisk.level}
-             </div>
-             <p className="text-gray-600 italic">"{overallRisk.desc}"</p>
+            <div className={`inline-block px-4 py-1 rounded-full border ${overallRisk.border} ${overallRisk.text} font-bold mb-3`}>
+              Status: {overallRisk.level}
+            </div>
+            <p className="text-gray-600 italic">"{overallRisk.desc}"</p>
           </div>
         </CardContent>
       </Card>
@@ -127,7 +148,7 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
         <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
           <TrendingUp className="text-blue-500" /> Rincian Skor Per Kategori
         </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {safeResult.map((item, idx) => {
             const risk = getRiskDetail(item.percentage);
             return (
@@ -158,23 +179,8 @@ export const DiagnosisResultPage: React.FC<DiagnosisResultPageProps> = ({ result
             <h4 className="font-bold italic">Peringatan Penting</h4>
           </div>
           <p className="text-sm text-gray-700 leading-relaxed">
-            Hasil ini didasarkan pada perhitungan algoritma sistem "Pulih Bersama" dan bukan pengganti diagnosis medis profesional.
-            <br />
-            Jika skor menunjukkan tingkat <strong>Sedang</strong> atau <strong>Berat</strong>, kami sangat menyarankan Anda untuk menjangkau bantuan profesional.
-            <br />
-            <br />
-            Silakan hubungi Admin Sistem di bawah ini untuk mendapatkan panduan atau informasi kontak psikolog terdekat.
+            {getWarningText(overallRisk.level)}
           </p>
-
-          {shouldShowAdminWhatsAppButton && (
-            <div className="pt-2">
-              <Button asChild className="w-full sm:w-auto">
-                <a href={adminSystemWhatsAppUrl} target="_blank" rel="noreferrer">
-                  Hubungi WhatsApp Admin Sistem
-                </a>
-              </Button>
-            </div>
-          )}
         </CardContent>
       </Card>
 

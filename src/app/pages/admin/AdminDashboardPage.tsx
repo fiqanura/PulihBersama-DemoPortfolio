@@ -153,6 +153,28 @@ const AdminDashboardPage: React.FC = () => {
 
   const recentDiagnoses = backendStats.recent_diagnoses || [];
 
+  const normalizePercentage = (value: unknown): number | undefined => {
+    if (typeof value !== 'number' || Number.isNaN(value)) return undefined;
+    const pct = value <= 1 ? Math.round(value * 100) : Math.round(value);
+    if (pct < 0 || pct > 100) return undefined;
+    return pct;
+  };
+
+  const getRiskFromPercentage = (percentage: number) => {
+    if (percentage <= 33) return 'Tidak Terindikasi';
+    if (percentage <= 60) return 'Ringan';
+    if (percentage <= 82) return 'Sedang';
+    return 'Berat';
+  };
+
+  const getOverallRisk = (diagnosis: any) => {
+    const score = normalizePercentage(diagnosis?.total_score ?? diagnosis?.totalScore);
+    if (typeof score === 'number') {
+      return getRiskFromPercentage(score);
+    }
+    return diagnosis?.risk_level || 'Tidak Terindikasi';
+  };
+
   const getRiskColor = (risk: string) => {
     switch (risk) {
       case 'Tidak Terindikasi':
@@ -223,9 +245,9 @@ const AdminDashboardPage: React.FC = () => {
                         </p>
                       </div>
                       <div
-                        className={`px-4 py-2 rounded-lg ${getRiskColor(diagnosis.risk_level)}`}
+                        className={`px-4 py-2 rounded-lg ${getRiskColor(getOverallRisk(diagnosis))}`}
                       >
-                        {diagnosis.risk_level}
+                        {getOverallRisk(diagnosis)}
                       </div>
                     </div>
                   );

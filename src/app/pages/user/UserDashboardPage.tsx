@@ -34,6 +34,14 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({ onNavigate
     return 'Berat';
   };
 
+  const getOverallRisk = (result: any) => {
+    if (!result?.results || result.results.length === 0) {
+      return result?.overallRisk || 'Tidak Terindikasi';
+    }
+    const maxPercentage = Math.max(...result.results.map((r: any) => r.percentage));
+    return getRiskFromPercentage(maxPercentage);
+  };
+
   const shouldShowPackages = latestCfResults.some((r) => {
     const risk = getRiskFromPercentage(Number(r?.percentage ?? 0));
     return risk === 'Sedang' || risk === 'Berat';
@@ -82,8 +90,8 @@ export const UserDashboardPage: React.FC<UserDashboardPageProps> = ({ onNavigate
                 <FileText className="w-6 h-6 text-white" />
               </div>
               {latestResult && (
-                <span className={`px-3 py-1 rounded-full text-xs ${getRiskColor(latestResult.overallRisk)}`}>
-                  {latestResult.overallRisk}
+                <span className={`px-3 py-1 rounded-full text-xs ${getRiskColor(getOverallRisk(latestResult))}`}>
+                  {getOverallRisk(latestResult)}
                 </span>
               )}
             </div>

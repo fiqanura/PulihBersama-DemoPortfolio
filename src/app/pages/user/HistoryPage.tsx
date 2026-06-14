@@ -83,6 +83,21 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
     }
   };
 
+  const getRiskFromPercentage = (percentage: number) => {
+    if (percentage <= 33) return 'Tidak Terindikasi';
+    if (percentage <= 60) return 'Ringan';
+    if (percentage <= 82) return 'Sedang';
+    return 'Berat';
+  };
+
+  const getOverallRisk = (result: DiagnosisResult) => {
+    if (!result?.results || result.results.length === 0) {
+      return result?.overallRisk || 'Tidak Terindikasi';
+    }
+    const maxPercentage = Math.max(...result.results.map((r) => r.percentage));
+    return getRiskFromPercentage(maxPercentage);
+  };
+
   if (selectedResult) {
     const selectedPackage = interventionPackages.find((p) => p.id === selectedPackageId) ?? null;
 
@@ -111,10 +126,10 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <Card className={`border-4 ${getRiskColor(selectedResult.overallRisk).bg}`}>
+        <Card className={`border-4 ${getRiskColor(getOverallRisk(selectedResult)).bg}`}>
           <CardContent className="p-6 sm:p-8 text-center space-y-4">
-            <div className={`inline-block px-6 py-3 rounded-full text-xl ${getRiskColor(selectedResult.overallRisk).bg} ${getRiskColor(selectedResult.overallRisk).text}`}>
-              Tingkat Risiko: <strong>{selectedResult.overallRisk}</strong>
+            <div className={`inline-block px-6 py-3 rounded-full text-xl ${getRiskColor(getOverallRisk(selectedResult)).bg} ${getRiskColor(getOverallRisk(selectedResult)).text}`}>
+              Tingkat Risiko: <strong>{getOverallRisk(selectedResult)}</strong>
             </div>
             <p className="text-gray-700">
               Kategori Dominan: <strong>{selectedResult.dominantCategory}</strong>
@@ -205,7 +220,8 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
       ) : (
         <div className="space-y-4">
           {userResults.map((result) => {
-            const colors = getRiskColor(result.overallRisk);
+            const overallRisk = getOverallRisk(result);
+            const colors = getRiskColor(overallRisk);
             return (
               <Card key={result.id} className="border-2 hover:shadow-lg transition-shadow">
                 <CardContent className="p-6">
@@ -228,7 +244,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
                         </span>
                       </div>
                       <div className={`inline-block px-4 py-2 rounded-lg ${colors.bg} ${colors.text}`}>
-                        {result.overallRisk}
+                        {overallRisk}
                       </div>
                     </div>
                     <Button

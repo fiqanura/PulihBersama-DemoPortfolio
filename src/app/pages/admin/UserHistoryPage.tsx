@@ -153,6 +153,14 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
     return pct;
   };
 
+  const getOverallRisk = (diagnosis: any) => {
+    const score = normalizePercentage(diagnosis?.total_score ?? diagnosis?.totalScore);
+    if (typeof score === 'number') {
+      return getRiskFromPercentage(score);
+    }
+    return diagnosis?.risk_level || 'Tidak Terindikasi';
+  };
+
   const parsePossiblyJson = (value: unknown): unknown => {
     if (typeof value !== 'string') return value;
     const trimmed = value.trim();
@@ -213,7 +221,7 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
   const getDerivedRiskForCategory = (diagnosis: any, category: string, percentage?: number) => {
     if (typeof percentage === 'number') return getRiskFromPercentage(percentage);
 
-    const overallRisk = String(diagnosis?.risk_level ?? '').trim();
+    const overallRisk = getOverallRisk(diagnosis);
     const dominantCategory = String(diagnosis?.diagnosis ?? '').trim();
     if (overallRisk && normalizeCategory(category) === normalizeCategory(dominantCategory)) return overallRisk;
 
@@ -297,8 +305,8 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className={`px-4 py-2 rounded-lg ${getRiskColor(diagnosis.risk_level)}`}>
-                            {diagnosis.risk_level}
+                          <div className={`px-4 py-2 rounded-lg ${getRiskColor(getOverallRisk(diagnosis))}`}>
+                            {getOverallRisk(diagnosis)}
                           </div>
                           <Button
                             size="sm"
@@ -336,7 +344,7 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
                             </div>
                             <div>
                               <p className="text-xs text-gray-500 uppercase font-bold">Risiko (Keseluruhan)</p>
-                              <p className="font-semibold text-sm">{diagnosis.risk_level}</p>
+                              <p className="font-semibold text-sm">{getOverallRisk(diagnosis)}</p>
                             </div>
                           </div>
 
