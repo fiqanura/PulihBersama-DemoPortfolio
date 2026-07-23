@@ -46,11 +46,11 @@ export const DiagnosisPage: React.FC<DiagnosisPageProps> = ({ onNavigate, onComp
   ], []);
 
   const currentCategory = categories[currentCategoryIndex];
-  
+
   // 2. Filter Gejala yang Muncul hanya untuk kategori aktif
-  const currentSymptoms = useMemo(() => 
+  const currentSymptoms = useMemo(() =>
     symptoms.filter(s => s.category === currentCategory.title),
-  [symptoms, currentCategory]);
+    [symptoms, currentCategory]);
 
   useEffect(() => {
     console.log('Gejala yang diambil dari backend:', symptoms);
@@ -88,15 +88,12 @@ export const DiagnosisPage: React.FC<DiagnosisPageProps> = ({ onNavigate, onComp
       let cfCombine = 0;
 
       relevantSymptoms.forEach(symptom => {
-        const userValue = userAnswers[symptom.id] || 0; // CF_user
-        const expertValue = symptom.weight; // CF_expert
+        const userValue = userAnswers[symptom.id] || 0;
+        const expertValue = symptom.weight;
+        const cfNew = userValue * expertValue;
 
-        const cfNew = userValue * expertValue; // CF_rule
-
-        // Combine CF values
-        if (cfNew > 0) {
-          cfCombine = cfCombine + cfNew * (1 - cfCombine);
-        }
+        // CF Combine selalu dihitung untuk setiap gejala (walaupun cfNew = 0)
+        cfCombine = cfCombine + cfNew * (1 - cfCombine);
       });
 
       return {
@@ -174,8 +171,8 @@ export const DiagnosisPage: React.FC<DiagnosisPageProps> = ({ onNavigate, onComp
     <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-8 pb-20">
       {/* Progress Bar Atas */}
       <div className="fixed top-0 left-0 w-full h-1 bg-gray-100 z-50">
-        <div 
-          className="h-full bg-blue-500 transition-all duration-500" 
+        <div
+          className="h-full bg-blue-500 transition-all duration-500"
           style={{ width: `${totalProgress}%` }}
         />
       </div>
@@ -192,66 +189,66 @@ export const DiagnosisPage: React.FC<DiagnosisPageProps> = ({ onNavigate, onComp
 
       {/* Daftar Pertanyaan Gejala */}
       <div className="space-y-4 pb-10">
-  {currentSymptoms.map((symptom) => (
-    <Card key={symptom.id} className="border-2 border-gray-100 shadow-sm">
-      <CardContent className="p-5">
-        <p className="text-gray-800 font-medium mb-4 whitespace-normal leading-relaxed">
-          {symptom.text}
-        </p>
-        
-        <RadioGroup
-          value={userAnswers[symptom.id]?.toString() || ""}
-          onValueChange={(val) => {
-            console.log('Selected value:', val); // Log the selected value
-            setUserAnswers((prev) => ({
-              ...prev,
-              [symptom.id]: parseFloat(val), // Ensure parseFloat works correctly
-            }));
-            toast.success("Jawaban tersimpan!"); // Tampilkan notifikasi saat jawaban dipilih
-          }}
-          className="flex flex-col gap-3"
-        >
-          {scaleOptions.map((opt) => (
-            <div 
-              key={opt.value} 
-              className="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-50 border border-gray-300 hover:border-gray-400 transition-all w-full"
-              style={{ padding: '0.5rem 1rem', whiteSpace: 'normal' }}
-            >
-              <input 
-                type="radio" 
-                id={`s-${symptom.id}-${opt.value}`} 
-                name={`s-${symptom.id}`} 
-                value={opt.value} 
-                checked={userAnswers[symptom.id.toString()] === parseFloat(opt.value)}
-                onChange={(e) => {
-                  const val = e.target.value; // Extract value from event
+        {currentSymptoms.map((symptom) => (
+          <Card key={symptom.id} className="border-2 border-gray-100 shadow-sm">
+            <CardContent className="p-5">
+              <p className="text-gray-800 font-medium mb-4 whitespace-normal leading-relaxed">
+                {symptom.text}
+              </p>
+
+              <RadioGroup
+                value={userAnswers[symptom.id]?.toString() || ""}
+                onValueChange={(val) => {
                   console.log('Selected value:', val); // Log the selected value
                   setUserAnswers((prev) => ({
                     ...prev,
-                    [symptom.id.toString()]: parseFloat(val), // Ensure ID is treated as a string
+                    [symptom.id]: parseFloat(val), // Ensure parseFloat works correctly
                   }));
-                  toast.success("Jawaban tersimpan!");
+                  toast.success("Jawaban tersimpan!"); // Tampilkan notifikasi saat jawaban dipilih
                 }}
-                className="hidden"
-              />
-              <Label 
-                htmlFor={`s-${symptom.id}-${opt.value}`} 
-                className="text-xs cursor-pointer flex items-center justify-between w-full"
+                className="flex flex-col gap-3"
               >
-                <span className="flex items-center">
-                  {userAnswers[symptom.id.toString()] === parseFloat(opt.value) && (
-                    <CheckCircle2 className="w-4 h-4 text-green-500 mr-2" />
-                  )}
-                  {opt.label}
-                </span>
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </CardContent>
-    </Card>
-  ))}
-</div>
+                {scaleOptions.map((opt) => (
+                  <div
+                    key={opt.value}
+                    className="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-50 border border-gray-300 hover:border-gray-400 transition-all w-full"
+                    style={{ padding: '0.5rem 1rem', whiteSpace: 'normal' }}
+                  >
+                    <input
+                      type="radio"
+                      id={`s-${symptom.id}-${opt.value}`}
+                      name={`s-${symptom.id}`}
+                      value={opt.value}
+                      checked={userAnswers[symptom.id.toString()] === parseFloat(opt.value)}
+                      onChange={(e) => {
+                        const val = e.target.value; // Extract value from event
+                        console.log('Selected value:', val); // Log the selected value
+                        setUserAnswers((prev) => ({
+                          ...prev,
+                          [symptom.id.toString()]: parseFloat(val), // Ensure ID is treated as a string
+                        }));
+                        toast.success("Jawaban tersimpan!");
+                      }}
+                      className="hidden"
+                    />
+                    <Label
+                      htmlFor={`s-${symptom.id}-${opt.value}`}
+                      className="text-xs cursor-pointer flex items-center justify-between w-full"
+                    >
+                      <span className="flex items-center">
+                        {userAnswers[symptom.id.toString()] === parseFloat(opt.value) && (
+                          <CheckCircle2 className="w-4 h-4 text-green-500 mr-2" />
+                        )}
+                        {opt.label}
+                      </span>
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       {/* Navigasi Bawah */}
       <div className="flex justify-between items-center bg-white/80 backdrop-blur-md p-4 border-t fixed bottom-0 left-0 w-full md:relative md:bg-transparent md:border-0 md:p-0">

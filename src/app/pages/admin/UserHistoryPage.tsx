@@ -87,7 +87,7 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
         const response = await fetch(`${API_BASE_URL}/admin/user-history`);
         const data = await response.json();
         console.log('User History Response:', data); // Debugging
-        setDbUsers(data);
+        setDbUsers(Array.isArray(data) ? data : (data?.data || []));
       } catch (error) {
         console.error("Gagal ambil riwayat:", error);
       } finally {
@@ -102,16 +102,16 @@ export const UserHistoryPage: React.FC<UserHistoryPageProps> = ({ onNavigate }) 
       const response = await fetch(`${API_BASE_URL}/admin/user-diagnoses/${userId}`);
       const data = await response.json();
       console.log('User Diagnoses Response:', data); // Debugging
-      setDiagnoses(data);
+      setDiagnoses(Array.isArray(data) ? data : (data?.data || []));
     } catch (error) {
       console.error('Gagal mengambil data diagnosis:', error);
     }
   };
 
-  const filteredUsers = dbUsers.filter(user =>
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredUsers = Array.isArray(dbUsers) ? dbUsers.filter(user =>
+    user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    user.email?.toLowerCase().includes(searchQuery.toLowerCase())
+  ) : [];
 
   const getRiskColor = (risk: string) => {
     switch (risk) {

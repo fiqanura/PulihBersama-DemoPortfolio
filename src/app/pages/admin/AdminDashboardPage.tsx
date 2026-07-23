@@ -98,7 +98,7 @@ const AdminDashboardPage: React.FC = () => {
       try {
         const response = await fetch(`${API_BASE_URL}/admin/user-history`);
         const data = await response.json();
-        setUsers(data);
+        setUsers(Array.isArray(data) ? data : (data?.data || []));
       } catch (error) {
         console.error('Error fetching users:', error);
       }

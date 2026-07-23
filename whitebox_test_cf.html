@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>White Box Test — calculateFinalCF()</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; padding: 32px; }
+    h1 { color: #60a5fa; font-size: 1.4rem; margin-bottom: 4px; }
+    p  { color: #94a3b8; font-size: 0.9rem; margin-top: 0; margin-bottom: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 1rem; margin: 0 0 8px; }
+    .pass { border-left: 4px solid #22c55e; }
+    .label-pass { color: #22c55e; font-weight: bold; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 0.75rem; background: #22c55e22; color: #22c55e; margin-left: 8px; }
+    pre { background: #0f172a; border-radius: 6px; padding: 12px; font-size: 0.78rem; overflow-x: auto; color: #a5f3fc; margin: 8px 0 0; }
+    .info { color: #94a3b8; font-size: 0.82rem; margin-top: 6px; }
+    .note { background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; font-size: 0.85rem; color: #93c5fd; }
+  </style>
+</head>
+<body>
+
+<h1>🧪 White Box Testing — Fungsi calculateFinalCF()</h1>
+<p>Buka <strong>DevTools (F12) → Console</strong> untuk melihat log detail setiap skenario pengujian.</p>
+
+<div class="note">
+  📋 Pengujian dilakukan terhadap 3 jalur independen (V(G) = 3) berdasarkan teknik <strong>Basis Path Testing</strong>.
+</div>
+
+<div id="results"></div>
+
+<script>
+// ============================================================
+//  IMPLEMENTASI FUNGSI calculateFinalCF (sesuai kode asli)
+// ============================================================
+function calculateFinalCF(rules, symptoms, userAnswers) {
+  const finalResults = rules.map(rule => {
+    const relevantSymptoms = symptoms.filter(s => rule.codes.includes(s.code));
+    let cfCombine = 0;
+
+    relevantSymptoms.forEach(symptom => {
+      const userValue   = userAnswers[symptom.id] || 0;
+      const expertValue = symptom.weight;
+      const cfNew       = userValue * expertValue;
+
+      // CF Combine selalu dihitung untuk setiap gejala (walaupun cfNew = 0)
+      cfCombine = cfCombine + cfNew * (1 - cfCombine);
+    });
+
+    return {
+      category:   rule.category,
+      score:      cfCombine,
+      percentage: Math.round(cfCombine * 100),
+    };
+  });
+
+  return finalResults.sort((a, b) => b.percentage - a.percentage);
+}
+
+// ============================================================
+//  DATA UJI
+// ============================================================
+const defaultRules = [
+  { category: 'Gangguan Tidur & Keluhan Fisik',
+    codes: ['G01','G02','G03','G04','G05','G06','G07','G08'] },
+  { category: 'Gangguan Emosi & Afektif',
+    codes: ['G09','G10','G11','G12','G13','G14','G15','G16'] },
+  { category: 'Penurunan Motivasi & Aktivitas',
+    codes: ['G17','G18','G19','G20','G21','G22','G23','G24'] },
+  { category: 'Kecemasan',
+    codes: ['G25','G26','G27','G28','G29','G30','G31','G32'] },
+  { category: 'Kepercayaan Diri & Penyesuaian Sosial',
+    codes: ['G33','G34','G35','G36','G37','G38','G39','G40'] },
+];
+
+// Gejala dengan data campuran (cfNew=0 dan >0) untuk Skenario 3
+const testSymptoms = [
+  { id: '1', code: 'G01', weight: 0.5 },  // userValue=1.0 → cfNew=0.50
+  { id: '2', code: 'G02', weight: 0.1 },  // userValue=0.0 → cfNew=0.00
+  { id: '3', code: 'G03', weight: 0.1 },  // userValue=0.0 → cfNew=0.00
+  { id: '4', code: 'G04', weight: 0.4 },  // userValue=0.4 → cfNew=0.16
+  { id: '5', code: 'G05', weight: 0.2 },  // userValue=0.8 → cfNew=0.16
+  { id: '6', code: 'G06', weight: 0.1 },  // userValue=0.0 → cfNew=0.00
+  { id: '7', code: 'G07', weight: 0.4 },  // userValue=0.4 → cfNew=0.16
+  { id: '8', code: 'G08', weight: 0.4 },  // userValue=0.4 → cfNew=0.16
+];
+
+const testAnswers = {
+  '1': 1.0,   // G01 — Pasti
+  '2': 0.0,   // G02 — Tidak Pernah
+  '3': 0.0,   // G03 — Tidak Pernah
+  '4': 0.4,   // G04 — Mungkin
+  '5': 0.8,   // G05 — Hampir Pasti
+  '6': 0.0,   // G06 — Tidak Pernah
+  '7': 0.4,   // G07 — Mungkin
+  '8': 0.4,   // G08 — Mungkin
+};
+
+// ============================================================
+//  PENGUJIAN
+// ============================================================
+const testCases = [
+  {
+    no: 1,
+    path: 'Path 1',
+    skenario: 'Pengujian saat sistem tidak memiliki aturan kategori gangguan.',
+    kondisi: 'rules = [] (daftar kategori kosong)',
+    harapan: 'Mengembalikan [] tanpa error',
+    run: () => {
+      console.group('%c[SKENARIO 1 — Path 1] rules = [] (kosong)', 'color:#f59e0b;font-weight:bold');
+      console.log('Input rules   :', []);
+      console.log('Input symptoms:', []);
+      console.log('Input answers :', {});
+      const result = calculateFinalCF([], [], {});
+      console.log('Output result :', result);
+      console.log('Array length  :', result.length, '(diharapkan: 0)');
+      const pass = Array.isArray(result) && result.length === 0;
+      console.log(`%c Status: ${pass ? '✅ VALID' : '❌ TIDAK VALID'}`, `color:${pass?'#22c55e':'#ef4444'};font-weight:bold`);
+      console.groupEnd();
+      return { result, pass, detail: `Output: ${JSON.stringify(result)}` };
+    }
+  },
+  {
+    no: 2,
+    path: 'Path 2',
+    skenario: 'Pengujian saat kategori tersedia namun tidak terdapat gejala yang relevan.',
+    kondisi: 'rules tersedia, symptoms = []',
+    harapan: 'Semua kategori percentage = 0%',
+    run: () => {
+      console.group('%c[SKENARIO 2 — Path 2] rules ada, symptoms = [] (kosong)', 'color:#818cf8;font-weight:bold');
+      console.log('Input rules    :', defaultRules.map(r => r.category));
+      console.log('Input symptoms : [] (kosong)');
+      console.log('Input answers  :', {});
+      const result = calculateFinalCF(defaultRules, [], {});
+      console.table(result.map(r => ({ Kategori: r.category, Score: r.score, 'Percentage (%)': r.percentage })));
+      const pass = result.every(r => r.percentage === 0);
+      console.log(`%c Status: ${pass ? '✅ VALID — semua percentage = 0%' : '❌ TIDAK VALID'}`, `color:${pass?'#22c55e':'#ef4444'};font-weight:bold`);
+      console.groupEnd();
+      return { result, pass, detail: result.map(r => `${r.category}: ${r.percentage}%`).join(' | ') };
+    }
+  },
+  {
+    no: 3,
+    path: 'Path 3',
+    skenario: 'Pengujian saat gejala tersedia dan CF Combine dijalankan untuk setiap gejala.',
+    kondisi: 'Gejala tersedia dengan jawaban campuran (0 dan > 0). G01 cfNew=0,50 | G02 cfNew=0,00 | G04 cfNew=0,16 | G05 cfNew=0,16 | G07 cfNew=0,16 | G08 cfNew=0,16',
+    harapan: 'CF Combine dijalankan setiap iterasi; gejala cfNew=0 tidak ubah cfCombine; percentage > 0%',
+    run: () => {
+      console.group('%c[SKENARIO 3 — Path 3] Gejala tersedia, CF Combine dieksekusi', 'color:#34d399;font-weight:bold');
+      console.log('Input symptoms:', testSymptoms);
+      console.log('Input answers :', testAnswers);
+
+      // Simulasi langkah demi langkah untuk Gangguan Tidur & Keluhan Fisik
+      console.group('📋 Simulasi step-by-step: Kategori "Gangguan Tidur & Keluhan Fisik"');
+      let cfCombine = 0;
+      testSymptoms.forEach(s => {
+        const uv = testAnswers[s.id] || 0;
+        const ev = s.weight;
+        const cfNew = uv * ev;
+        const before = cfCombine;
+        cfCombine = cfCombine + cfNew * (1 - cfCombine);
+        console.log(
+          `${s.code} | CF_user=${uv} × CF_expert=${ev} = cfNew=${cfNew.toFixed(4)} | cfCombine: ${before.toFixed(4)} → ${cfCombine.toFixed(4)}`
+        );
+      });
+      const percentage = Math.round(cfCombine * 100);
+      console.log(`%c Hasil akhir: cfCombine=${cfCombine.toFixed(4)}, percentage=${percentage}%`, 'color:#fbbf24;font-weight:bold');
+      console.groupEnd();
+
+      const result = calculateFinalCF(defaultRules, testSymptoms, testAnswers);
+      console.table(result.map(r => ({ Kategori: r.category, Score: r.score.toFixed(4), 'Percentage (%)': r.percentage })));
+      const h1result = result.find(r => r.category === 'Gangguan Tidur & Keluhan Fisik');
+      const pass = h1result && h1result.percentage > 0;
+      console.log(`%c Status: ${pass ? '✅ VALID — CF Combine menghasilkan nilai > 0%' : '❌ TIDAK VALID'}`, `color:${pass?'#22c55e':'#ef4444'};font-weight:bold`);
+      console.groupEnd();
+      return { result, pass, detail: `Gangguan Tidur: ${h1result?.percentage}%` };
+    }
+  }
+];
+
+// ============================================================
+//  JALANKAN SEMUA TEST & TAMPILKAN DI HALAMAN
+// ============================================================
+console.log('%c====================================================', 'color:#60a5fa');
+console.log('%c  WHITE BOX TEST — calculateFinalCF()              ', 'color:#60a5fa;font-weight:bold;font-size:14px');
+console.log('%c  Basis Path Testing | V(G) = 3                    ', 'color:#94a3b8');
+console.log('%c====================================================', 'color:#60a5fa');
+
+const container = document.getElementById('results');
+testCases.forEach(tc => {
+  const { result, pass, detail } = tc.run();
+  const card = document.createElement('div');
+  card.className = `card pass`;
+  card.innerHTML = `
+    <h2>
+      Skenario ${tc.no} — ${tc.path}
+      <span class="badge">${pass ? '✅ VALID' : '❌ TIDAK VALID'}</span>
+    </h2>
+    <div style="color:#94a3b8;font-size:0.85rem;margin-bottom:6px">${tc.skenario}</div>
+    <div class="info"><strong>Kondisi:</strong> ${tc.kondisi}</div>
+    <div class="info"><strong>Diharapkan:</strong> ${tc.harapan}</div>
+    <pre>${detail}</pre>
+    <div class="info" style="margin-top:8px">
+      Status: <span class="label-pass">${pass ? '✅ VALID' : '❌ TIDAK VALID'}</span>
+    </div>
+  `;
+  container.appendChild(card);
+});
+
+console.log('%c====================================================', 'color:#60a5fa');
+console.log('%c  SEMUA SKENARIO SELESAI DIUJI                     ', 'color:#22c55e;font-weight:bold');
+console.log('%c====================================================', 'color:#60a5fa');
+</script>
+</body>
+</html>

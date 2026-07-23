@@ -8,6 +8,7 @@ import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 // @ts-ignore
 import LogoFoto from '../../assets/logo_pulih_bersama.png';
 import { API_BASE_URL } from '../utils/apiConfig';
+import { apiClient } from '../utils/apiClient';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -29,9 +30,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   React.useEffect(() => {
     const fetchArticles = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/articles`);
-        const data = await res.json();
-        setDbArticles(normalizeArticles(data));
+        const res = await apiClient.get('/articles');
+        setDbArticles(normalizeArticles(res.data?.data || res.data));
       } catch (err) {
         console.error('Gagal ambil artikel dari Laravel:', err);
         setDbArticles([]);

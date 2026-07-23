@@ -54,13 +54,13 @@ export type RiskLevel = "Tidak Terindikasi" | "Ringan" | "Sedang" | "Berat";
 export type LoginResult =
   | { ok: true }
   | {
-      ok: false;
-      message: string;
-      fieldErrors?: {
-        email?: string;
-        password?: string;
-      };
+    ok: false;
+    message: string;
+    fieldErrors?: {
+      email?: string;
+      password?: string;
     };
+  };
 
 export type DiagnosisResult = {
   id: string;
@@ -77,16 +77,16 @@ export const AppContext = React.createContext({
   tourStage: "register" as "register" | "login" | "diagnosis" | "save" | "done",
   setTourStage: (
     _stage: "register" | "login" | "diagnosis" | "save" | "done",
-  ) => {},
-  completeTour: () => {},
+  ) => { },
+  completeTour: () => { },
   currentUser: null as User | null,
   users: [] as User[],
   diagnosisResults: [] as DiagnosisResult[],
   articles: [] as Article[],
   recommendations: [] as Recommendation[],
   symptoms: [] as Symptom[],
-  fetchUsers: async (): Promise<void> => {},
-  fetchDiagnosisResults: async (_userId?: string): Promise<void> => {},
+  fetchUsers: async (): Promise<void> => { },
+  fetchDiagnosisResults: async (_userId?: string): Promise<void> => { },
   login: async (_email: string, _password: string): Promise<LoginResult> => ({
     ok: false,
     message: "Not implemented",
@@ -103,19 +103,19 @@ export const AppContext = React.createContext({
     ok: false,
     message: "Not implemented",
   }),
-  saveDiagnosisResult: (result: DiagnosisResult) => {},
-  addArticle: (article: Omit<Article, "id">) => {},
-  updateArticle: (id: string, article: Partial<Article>) => {},
-  deleteArticle: (id: string) => {},
-  addSymptom: async (newSymptom: Omit<Symptom, "id">) => {},
-  updateSymptom: (id: string, symptom: Partial<Symptom>) => {},
-  deleteSymptom: (id: string) => {},
-  addRecommendation: async (_rec: RecommendationCreatePayload) => {},
+  saveDiagnosisResult: (result: DiagnosisResult) => { },
+  addArticle: (article: Omit<Article, "id">) => { },
+  updateArticle: (id: string, article: Partial<Article>) => { },
+  deleteArticle: (id: string) => { },
+  addSymptom: async (newSymptom: Omit<Symptom, "id">) => { },
+  updateSymptom: (id: string, symptom: Partial<Symptom>) => { },
+  deleteSymptom: (id: string) => { },
+  addRecommendation: async (_rec: RecommendationCreatePayload) => { },
   updateRecommendation: async (
     _id: string,
     _rec: RecommendationUpdatePayload,
-  ) => {},
-  deleteRecommendation: (id: string) => {},
+  ) => { },
+  deleteRecommendation: (id: string) => { },
   updateUserRole: async (
     _id: string,
     _role: "user" | "admin",
@@ -129,8 +129,8 @@ export const AppContext = React.createContext({
     ok: false,
     message: "Not implemented",
   }),
-  setSymptoms: (symptoms: Symptom[]) => {},
-  logout: () => {},
+  setSymptoms: (symptoms: Symptom[]) => { },
+  logout: () => { },
 });
 
 // Tambahkan ekspor untuk Symptom dan useApp
@@ -332,14 +332,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
         email: String(u.email ?? ""),
         phone: String(
           u.phone ??
-            u.phone_number ??
-            u.phoneNumber ??
-            u.nomor_telepon ??
-            u.nomorTelepon ??
-            u.no_telp ??
-            u.noTelp ??
-            u.telepon ??
-            "",
+          u.phone_number ??
+          u.phoneNumber ??
+          u.nomor_telepon ??
+          u.nomorTelepon ??
+          u.no_telp ??
+          u.noTelp ??
+          u.telepon ??
+          "",
         ),
         role: (u.role === "admin" ? "admin" : "user") as User["role"],
       }))
@@ -538,14 +538,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
     const trimmedEmail = String(email ?? "").trim();
     if (!trimmedEmail) return null;
 
-    // Best-effort: some backends allow filtering by email; others return all users.
     try {
       const res = await apiClient.get("/users", {
         params: { email: trimmedEmail },
-        headers: { Accept: "application/json" },
       });
 
-      // If backend returns a single user object.
       const single: any = res.data?.user ?? res.data?.data?.user ?? res.data?.data ?? res.data;
       if (single && typeof single === "object" && !Array.isArray(single)) {
         const singleEmail = String((single as any).email ?? "").trim().toLowerCase();
@@ -556,18 +553,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
       if (list.length === 0) return false;
       return list.some((u) => u.email.toLowerCase() === trimmedEmail.toLowerCase());
     } catch {
-      // Fallback without axios (in case interceptors/auth cause issues)
-      try {
-        const url = `${API_BASE_URL}/users?email=${encodeURIComponent(trimmedEmail)}`;
-        const resp = await fetch(url, { method: "GET", headers: { Accept: "application/json" } });
-        if (!resp.ok) return null;
-        const data = await resp.json();
-        const list = normalizeUsersFromAny(data);
-        if (list.length === 0) return false;
-        return list.some((u) => u.email.toLowerCase() === trimmedEmail.toLowerCase());
-      } catch {
-        return null;
-      }
+      return null;
     }
   };
 
@@ -663,22 +649,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // 1. Ambil Rekomendasi (Ini yang kamu bilang Berhasil di Console)
-        const resRec = await fetch(`${API_BASE_URL}/recommendations`);
-        if (resRec.ok) {
-          const dataRec = await resRec.json();
-          console.log("DataRec", dataRec);
-          setRecommendations(normalizeRecommendations(dataRec));
-          console.log("Data rekomendasi mendarat:", dataRec);
-        }
+        // 1. Ambil Rekomendasi
+        const resRec = await apiClient.get('/recommendations');
+        setRecommendations(normalizeRecommendations(resRec.data?.data || resRec.data));
 
-        // 2. AMBIL GEJALA (CEK BAGIAN INI TELITI!)
-        const resSymp = await fetch(`${API_BASE_URL}/symptoms`); // Pastikan URL benar
-        if (resSymp.ok) {
-          const dataSymp = await resSymp.json();
-          console.log("DATA GEJALA BERHASIL MENDARAT:", dataSymp); // Tambahkan ini buat cek
-          setSymptoms(dataSymp); // <--- INI BAGIAN PALING PENTING!
-        }
+        // 2. AMBIL GEJALA
+        const resSymp = await apiClient.get('/symptoms');
+        setSymptoms(resSymp.data?.data || resSymp.data);
       } catch (error) {
         console.error("Gagal koneksi backend:", error);
       }
@@ -689,26 +666,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
 
   const fetchSymptoms = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/symptoms`, {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      console.log("Response status:", response.status);
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error(
-          "Error saat mengambil data gejala dari backend:",
-          errorData,
-        );
-        return;
-      }
-
-      const data = await response.json();
-      console.log("Data gejala dari backend:", data);
-      setSymptoms(data);
+      const response = await apiClient.get('/symptoms');
+      setSymptoms(response.data?.data || response.data);
     } catch (error) {
       console.error("Gagal mengambil data gejala dari server:", error);
     }
@@ -720,14 +679,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     const fetchRecs = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/recommendations`);
-        if (res.ok) {
-          const data = await res.json();
-          console.log("Data rekomendasi dari backend:", data);
-          setRecommendations(normalizeRecommendations(data));
-        } else {
-          console.error("Gagal mengambil data rekomendasi dari backend");
-        }
+        const res = await apiClient.get('/recommendations');
+        setRecommendations(normalizeRecommendations(res.data?.data || res.data));
       } catch (error) {
         console.error("Error saat mengambil data rekomendasi:", error);
       }
@@ -1055,9 +1008,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
         headers: isFormData
           ? { Accept: "application/json" }
           : {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
         body: isFormData ? newRec : JSON.stringify(newRec),
       });
 
@@ -1115,9 +1068,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({
         headers: isFormData
           ? { Accept: "application/json" }
           : {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
         body: isFormData ? updatedData : JSON.stringify(updatedData),
       });
 

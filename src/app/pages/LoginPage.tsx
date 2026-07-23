@@ -136,9 +136,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               </button>
             </div>
 
-            {/* Bagian Demo masuk disingkirkan atau disesuaikan dengan akun asli */}
-            <div className="pt-4 border-t border-gray-200 text-center">
-              <p className="text-[10px] text-gray-400">Pastikan email & password sudah terdaftar.</p>
+            {/* Quick Demo Login */}
+            <div className="pt-4 border-t border-gray-200 space-y-3">
+              <p className="text-sm text-center text-gray-600 font-medium">Atau gunakan akses cepat untuk demo:</p>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setEmail('user@example.com');
+                    setPassword('password123');
+                  }}
+                  className="w-full text-xs sm:text-sm border-blue-200 text-blue-700 hover:bg-blue-50 transition-colors"
+                >
+                  Login sebagai Pasien
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setEmail('admin@pulihbersama.com');
+                    setPassword('password123');
+                  }}
+                  className="w-full text-xs sm:text-sm border-purple-200 text-purple-700 hover:bg-purple-50 transition-colors"
+                >
+                  Login sebagai Admin
+                </Button>
+              </div>
             </div>
           </form>
         </CardContent>
